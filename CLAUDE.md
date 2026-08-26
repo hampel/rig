@@ -70,6 +70,13 @@ the object branch then reintroduced it for throwables, whose `__toString()` is a
 trace, and a multi-line string went the same way. Any new branch in `stringify()` inherits
 the rule, and `test_no_value_ever_returns_a_newline` is what holds it.
 
+The column has a second enemy: `strlen()` counts bytes, so a label or heading carrying
+anything outside ASCII pads short and rules long. `attempt()` prints `✓` on every call, so
+non-ASCII output is the ordinary case here rather than an exotic one. `width()` counts
+characters with PCRE rather than `mb_strlen()`, because mbstring is an extension this
+package would otherwise have to require - and requiring one to draw a rule under a heading
+is the zero-dependency rule going soft.
+
 ### Why the environment file is withheld from an agent
 
 `Runner::loadEnvironment()` skips the file entirely when `CLAUDECODE` is set, unless

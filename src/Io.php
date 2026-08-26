@@ -62,7 +62,7 @@ class Io
     {
         $this->line();
         $this->line($this->style($text, '1;36'));
-        $this->line($this->style(str_repeat('-', strlen($text)), '36'));
+        $this->line($this->style(str_repeat('-', $this->width($text)), '36'));
     }
 
     public function info(string $text): void
@@ -95,9 +95,11 @@ class Io
      */
     public function value(string $label, mixed $value): void
     {
-        $label = strlen($label) >= self::LABEL_WIDTH
+        $width = $this->width($label);
+
+        $label = $width >= self::LABEL_WIDTH
             ? $label . ' '
-            : str_pad($label, self::LABEL_WIDTH);
+            : $label . str_repeat(' ', self::LABEL_WIDTH - $width);
 
         $this->line('  ' . $label . $this->style($this->stringify($value), '1'));
     }
@@ -195,6 +197,26 @@ class Io
         }
 
         return '[' . implode(', ', $parts) . ']';
+    }
+
+    /**
+     * How wide the text is on screen, in characters.
+     *
+     * strlen() counts bytes, so a label carrying anything outside ASCII used to pad
+     * short and shift value()'s column left - the same column the one-line rule on
+     * stringify() exists to protect. attempt() prints checkmarks and crosses, so a
+     * multibyte character in the output is the ordinary case here, not an exotic one.
+     *
+     * Counted with PCRE rather than mb_strlen(): mbstring is an extension this package
+     * would have to require, and requiring one to draw a rule under a heading is the
+     * zero-dependency rule going soft. Invalid UTF-8 makes preg_match_all() return
+     * false, and byte count is the honest answer for a string that is not text.
+     */
+    private function width(string $text): int
+    {
+        $characters = preg_match_all('/./us', $text);
+
+        return $characters === false ? strlen($text) : $characters;
     }
 
     private function style(string $text, string $code): string

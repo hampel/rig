@@ -211,4 +211,78 @@ class IoTest extends TestCase
             $this->written(),
         );
     }
+
+    public function test_title_underlines_the_heading(): void
+    {
+        $this->io()->title('Sending');
+
+        $this->assertSame(
+            PHP_EOL . 'Sending' . PHP_EOL . '-------' . PHP_EOL,
+            $this->written(),
+        );
+    }
+
+    public function test_info_writes_a_plain_line(): void
+    {
+        $this->io()->info('about to call the API');
+
+        $this->assertSame('about to call the API' . PHP_EOL, $this->written());
+    }
+
+    public function test_title_and_info_are_coloured_when_decorated(): void
+    {
+        $io = $this->io(true);
+
+        $io->title('Sending');
+        $io->info('note');
+
+        $written = $this->written();
+
+        $this->assertStringContainsString("\033[1;36mSending\033[0m", $written);
+        $this->assertStringContainsString("\033[36m-------\033[0m", $written);
+        $this->assertStringContainsString("\033[36mnote\033[0m", $written);
+    }
+
+    /**
+     * strlen() counts bytes, so a heading or a label carrying anything outside ASCII
+     * used to over-rule and under-pad by the number of continuation bytes in it.
+     * attempt() prints a checkmark on every call, so this is the ordinary case.
+     */
+    public function test_a_rule_matches_the_heading_it_underlines(): void
+    {
+        $this->io()->title('Résumé');
+
+        $this->assertSame(
+            PHP_EOL . 'Résumé' . PHP_EOL . '------' . PHP_EOL,
+            $this->written(),
+        );
+    }
+
+    public function test_a_multibyte_label_keeps_the_column(): void
+    {
+        $io = $this->io();
+
+        $io->value('Café', 'value');
+        $io->value('Cafe', 'value');
+
+        $this->assertSame(
+            "  Café          'value'" . PHP_EOL
+            . "  Cafe          'value'" . PHP_EOL,
+            $this->written(),
+        );
+    }
+
+    /**
+     * A string that is not valid UTF-8 has no character count to give, so the byte count
+     * stands in. The point is that it still produces a rule rather than an empty one.
+     */
+    public function test_a_heading_that_is_not_valid_utf8_still_gets_a_rule(): void
+    {
+        $this->io()->title('bad' . chr(0xFF));
+
+        $this->assertSame(
+            PHP_EOL . 'bad' . chr(0xFF) . PHP_EOL . '----' . PHP_EOL,
+            $this->written(),
+        );
+    }
 }
