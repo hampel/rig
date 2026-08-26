@@ -51,6 +51,10 @@ class Exercises
      *
      * A convention rather than a requirement - an exercise with no docblock still runs,
      * it just has nothing to say for itself in the listing.
+     *
+     * Stops at the docblock terminator as well as at the end of the line, because a short
+     * exercise gets written as a one-liner - and the description is only ever shown in the
+     * listing, where a stray "*\/" is the first thing anyone sees of the harness.
      */
     public function describe(string $name): string
     {
@@ -66,7 +70,7 @@ class Exercises
             return '';
         }
 
-        if (preg_match('/\*\s*Exercise:\s*(.+)/', $source, $matches) !== 1) {
+        if (preg_match('/\*\s*Exercise:\s*(.*?)\s*(?:\*\/|$)/m', $source, $matches) !== 1) {
             return '';
         }
 

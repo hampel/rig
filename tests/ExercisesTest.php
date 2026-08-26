@@ -88,4 +88,40 @@ class ExercisesTest extends TestCase
     {
         $this->assertSame('', (new Exercises($this->directory))->describe('nope'));
     }
+
+    /**
+     * The description is only ever shown in the listing, so anything the pattern picks up
+     * beyond the text itself is the first thing anyone sees of a harness.
+     */
+    public function test_a_one_line_docblock_keeps_its_terminator_out_of_the_description(): void
+    {
+        $this->write('notify.php', "<?php\n/** Exercise: post a real message. */\n");
+
+        $this->assertSame('post a real message.', (new Exercises($this->directory))->describe('notify'));
+    }
+
+    public function test_a_description_may_contain_a_star(): void
+    {
+        $this->write('notify.php', "<?php\n\n/**\n * Exercise: posts to * every * channel.\n */\n");
+
+        $this->assertSame('posts to * every * channel.', (new Exercises($this->directory))->describe('notify'));
+    }
+
+    public function test_an_empty_description_is_no_description(): void
+    {
+        $this->write('notify.php', "<?php\n/** Exercise: */\n");
+
+        $this->assertSame('', (new Exercises($this->directory))->describe('notify'));
+    }
+
+    /**
+     * The first one wins, which is what a reader would expect - the file's own docblock
+     * sits above whatever a function inside it happens to say.
+     */
+    public function test_the_first_description_wins(): void
+    {
+        $this->write('notify.php', "<?php\n/** Exercise: the first. */\n/** Exercise: the second. */\n");
+
+        $this->assertSame('the first.', (new Exercises($this->directory))->describe('notify'));
+    }
 }
