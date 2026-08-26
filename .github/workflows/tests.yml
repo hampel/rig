@@ -101,3 +101,68 @@ jobs:
       # Runs once rather than per version: phpstan.neon analyses the whole
       # 8.3 - 8.5 range in a single pass, whatever PHP it runs on.
       - run: vendor/bin/phpstan analyse --no-progress
+
+  # The property this package exists to protect, and the only one no test can
+  # break. The rig installs into the vendor directory of the package it
+  # exercises, so anything it depends on lands there too - autoloadable by that
+  # package's code, visible to its static analysis, and able to satisfy a use
+  # statement it never declared a dependency for.
+  #
+  # Nothing else here would notice it going. Every other job installs the dev
+  # dependencies, so PHPStan runs against a populated vendor directory and a
+  # class borrowed from one of them resolves perfectly.
+  dependencies:
+    name: Zero dependencies
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: shivammathur/setup-php@f3e473d116dcccaddc5834248c87452386958240 # 2.37.2
+        with:
+          php-version: '8.3'
+          extensions: ""
+          coverage: none
+          # PHPStan has to come from outside the package, because the step below
+          # deletes the dev dependencies and PHPStan is one of them.
+          tools: phpstan
+
+      - name: require lists nothing but php
+        run: |
+          extra=$(php -r '$require = json_decode(file_get_contents("composer.json"), true)["require"]; unset($require["php"]); echo implode(" ", array_keys($require));')
+          if [ -n "$extra" ]; then
+            echo "composer.json requires more than php: $extra"
+            echo 'Anything the rig requires is installed into the vendor directory of'
+            echo 'every package that exercises itself with it. See the zero-dependency'
+            echo 'rule in CLAUDE.md before widening this.'
+            exit 1
+          fi
+
+      - run: composer install --no-dev --prefer-dist --no-progress
+
+      # Proof the strip actually happened. PHPStan discovers symbols from
+      # installed.json rather than from the autoloader alone, so a dumped
+      # autoloader is not enough - the packages have to be gone. Anything here
+      # beyond these three means the check below proves nothing.
+      - run: ls vendor
+
+      # The config must live outside the package and name absolute paths: with
+      # no -c, PHPStan finds the committed phpstan.neon, which points at tests
+      # and cannot resolve PHPUnit now. Level 0 is enough - not-found is a basic
+      # check, and a higher level only adds noise from types that live in dev.
+      #
+      # One blind spot, verified rather than assumed: PHPStan stubs PHPUnit
+      # inside its own phar, so a reference to PHPUnit\Framework\* from src/
+      # resolves here and passes. Everything else a package might reach for -
+      # Guzzle, Symfony, Illuminate - is reported not found.
+      - name: src needs nothing but PHP
+        run: |
+          cat > "${RUNNER_TEMP}/nodev.neon" <<EOF
+          parameters:
+              level: 0
+              paths:
+                  - ${GITHUB_WORKSPACE}/src
+                  - ${GITHUB_WORKSPACE}/bin
+          EOF
+          phpstan analyse -c "${RUNNER_TEMP}/nodev.neon" \
+            --autoload-file=vendor/autoload.php --no-progress
