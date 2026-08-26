@@ -1,6 +1,23 @@
 CHANGELOG
 =========
 
+1.0.0 (2026-08-27)
+------------------
+
+First stable release. The command-line options and the `Io` methods an exercise uses
+are the public API from here.
+
+**Fixed**
+
+* `Io::value()` and `Io::title()` counted bytes rather than characters, so a label or
+  heading containing anything outside ASCII padded short and ruled long
+* the description shown in the listing included the docblock terminator when the
+  docblock was written on one line
+
+**Removed**
+
+* `RIG_HARNESS`, an undocumented environment fallback for `--harness`
+
 0.2.0 (2026-08-22)
 ------------------
 
