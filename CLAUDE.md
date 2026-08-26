@@ -151,6 +151,10 @@ an internal host, or an absolute path. Reasoning belongs in commit messages.
 
 ## Deliberately undocumented
 
-`Runner::harnessDirectory()` reads `RIG_HARNESS` as an environment fallback for `--harness`.
-It is left out of the README on purpose, pending a decision on whether it earns its place.
-Do not document it without asking, and do not remove it either.
+Nothing, currently. `RIG_HARNESS` was here as an environment fallback for `--harness`;
+it was removed before 1.0.0 because it had nowhere to live. `.env` is gitignored, so a
+harness location set there configures one machine and is invisible to anyone else who
+clones; a shell export is global to the shell for a setting that is per-package, and
+silently hides the next package's `harness/`. A per-package setting that anyone else can
+see would have to be committed somewhere - `composer.json`'s `extra`, or a file of the
+rig's own - and that is a feature to design, not a fallback to leave lying around.

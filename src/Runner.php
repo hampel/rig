@@ -219,8 +219,7 @@ class Runner
 
     private function harnessDirectory(Arguments $arguments): string
     {
-        $directory = $arguments->option('harness')
-            ?? (getenv('RIG_HARNESS') ?: 'harness');
+        $directory = $arguments->option('harness') ?? 'harness';
 
         return str_starts_with($directory, '/')
             ? rtrim($directory, '/')
