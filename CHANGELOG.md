@@ -1,6 +1,24 @@
 CHANGELOG
 =========
 
+1.1.0 (2026-08-27)
+------------------
+
+**Added**
+
+* `Io::values()`, which takes a group of labels and values and aligns them to the group's
+  own widest label. `value()` pads to a fixed column, so a label of 14 characters or more
+  keeps its line but loses the column, and a run of them lands at ragged indents — worst
+  for exactly the pair of figures an exercise prints to be read against each other. A
+  group's column is never narrower than `value()`'s, so short labels read identically to
+  the `value()` calls around them and a long one widens the group rather than dropping out
+  of it. `value()` is unchanged, and is now a group of one
+
+**Documentation**
+
+* the README lists what `$io` offers, and says where `value()`'s column ends. Two of the
+  methods were shown by example and the rest left to be found in the source
+
 1.0.0 (2026-08-27)
 ------------------
 
