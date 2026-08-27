@@ -52,6 +52,15 @@ $io->value('multiline', "a line break\nshown as an escape, so the column survive
 $io->value('a_label_that_fills_the_column', 'still separated from its value');
 
 $io->line();
+$io->info('  values - one column for the group, wide enough for its longest label');
+
+$io->values([
+    'unfiltered total_results' => 26,
+    'filtered total_results' => 24,
+    'ratio' => 0.92,
+]);
+
+$io->line();
 $io->info('  attempt - the outcome of doing something real');
 
 $io->attempt('something that works', fn (): string => 'the return value');

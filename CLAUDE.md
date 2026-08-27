@@ -77,6 +77,14 @@ characters with PCRE rather than `mb_strlen()`, because mbstring is an extension
 package would otherwise have to require - and requiring one to draw a rule under a heading
 is the zero-dependency rule going soft.
 
+The column's third enemy is that a fixed width is always wrong for somebody. A label that
+fills `LABEL_WIDTH` keeps its line but loses the column, and several harnesses had walked
+past that without noticing - the shape it ruins is a pair of figures printed to be read
+against each other, which is the case the README opens with. `values()` aligns a group to
+its own widest label instead, never narrower than `LABEL_WIDTH`, or aligning the group
+would only move the raggedness. **`value()` is a group of one**, delegating to `values()`,
+so the two cannot drift into different geometry.
+
 ### Why the environment file is withheld from an agent
 
 `Runner::loadEnvironment()` skips the file entirely when `CLAUDECODE` is set, unless

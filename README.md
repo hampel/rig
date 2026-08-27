@@ -77,6 +77,37 @@ vendor/bin/rig post --php=php8.4   # run it on another PHP
 Each exercise is handed one variable, `$io`. Everything else is ordinary PHP — the package
 is autoloaded, so use it however a consumer would.
 
+### What `$io` offers
+
+| | |
+|---|---|
+| `title($text)` | a heading, with a rule under it |
+| `info($text)` | context, rather than an outcome |
+| `success($text)`, `warn($text)`, `error($text)` | one line, in green, amber or red |
+| `line($text = '')` | a bare line — call it with nothing for a blank one |
+| `value($label, $value)` | a label and a value, aligned into a column |
+| `values([$label => $value, ...])` | a group of them, aligned to the group's own widest label |
+| `attempt($description, $callback)` | run something, and report what returned or what was thrown |
+| `stringify($value)` | any value as the single line it would be printed as |
+| `isDecorated()` | whether output is coloured |
+
+Nothing here asserts anything, and `attempt()` is the reason to say so twice: a throwable is
+reported as an outcome, not a failure, because the error paths are usually what you came to
+look at. The exit status is the exercise's own.
+
+`value()` aligns labels shorter than 14 characters into a fixed column. A longer label keeps
+its line but takes a single space instead, so a run of them lands at ragged indents — which
+is worst for exactly the two-numbers-side-by-side case above. `values()` is the way out: its
+column is the widest label in the call, and never narrower than `value()`'s, so a group of
+short labels reads identically to the `value()` calls around it.
+
+```php
+$io->values([
+    'unfiltered total_results' => 26,
+    'filtered total_results'   => 24,
+]);
+```
+
 ### Options
 
 | option | |

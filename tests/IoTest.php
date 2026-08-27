@@ -285,4 +285,72 @@ class IoTest extends TestCase
             $this->written(),
         );
     }
+
+    public function test_values_aligns_a_group_to_its_widest_label(): void
+    {
+        $this->io()->values([
+            'unfiltered total_results' => 26,
+            'filtered total_results' => 24,
+        ]);
+
+        $this->assertSame(
+            '  unfiltered total_results 26' . PHP_EOL
+            . '  filtered total_results   24' . PHP_EOL,
+            $this->written(),
+        );
+    }
+
+    /**
+     * A group of short labels has to be indistinguishable from the value() calls around
+     * it, or aligning the group would only move the raggedness somewhere else.
+     */
+    public function test_values_never_narrows_below_the_column_value_uses(): void
+    {
+        $io = $this->io();
+
+        $io->value('short', 'value');
+        $io->values(['a' => 1, 'bb' => 2]);
+
+        $this->assertSame(
+            "  short         'value'" . PHP_EOL
+            . '  a             1' . PHP_EOL
+            . '  bb            2' . PHP_EOL,
+            $this->written(),
+        );
+    }
+
+    public function test_values_aligns_a_group_by_characters_not_bytes(): void
+    {
+        $this->io()->values([
+            'café latte' => 1,
+            'a much longer label' => 2,
+        ]);
+
+        $this->assertSame(
+            '  café latte          1' . PHP_EOL
+            . '  a much longer label 2' . PHP_EOL,
+            $this->written(),
+        );
+    }
+
+    /**
+     * Labels are array keys, so PHP casts one that looks like an integer. It is cast
+     * straight back, and this is what says so.
+     */
+    public function test_a_label_that_looks_like_an_integer_still_prints_as_written(): void
+    {
+        $this->io()->values(['404' => 'not found']);
+
+        $this->assertSame(
+            "  404           'not found'" . PHP_EOL,
+            $this->written(),
+        );
+    }
+
+    public function test_an_empty_group_writes_nothing(): void
+    {
+        $this->io()->values([]);
+
+        $this->assertSame('', $this->written());
+    }
 }
