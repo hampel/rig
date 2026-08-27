@@ -47,6 +47,13 @@ The same rule sets the PHP floor: `>=8.3`, matching the packages this exercises.
 tool whose floor is above the floor of the package depending on it makes that floor
 untestable.
 
+**Extensions count as dependencies too.** `require` names no `ext-*`, so anything in
+`src/` or `bin/rig` has to work in a PHP built without the optional ones. PHPStan will
+not tell you — its stubs know every extension function — which is what the
+`composer-require-checker` step in the `Zero dependencies` job is for; it names the
+extension it guesses, so a failure says what to add. `Io::width()` counting with PCRE
+rather than `mb_strlen()` is this rule rather than a micro-optimisation.
+
 ## Architecture
 
 Five classes, each doing one thing:

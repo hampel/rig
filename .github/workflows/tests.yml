@@ -127,7 +127,13 @@ jobs:
           # deletes the dev dependencies and PHPStan is one of them - and from
           # outside every OTHER package's vendor/ too, which borrowing one would
           # not satisfy. See the comment on the analyse step.
-          tools: phpstan
+          #
+          # composer-require-checker is here for the first reason only. It scans
+          # tokens and takes its whitelist from installed.json, so unlike
+          # PHPStan its own dependencies never resolve in the code it checks -
+          # verified by planting symfony/console and nikic/php-parser, both in
+          # its own vendor tree, in src/ and having both reported not found.
+          tools: phpstan, composer-require-checker
 
       - name: require lists nothing but php
         run: |
@@ -172,3 +178,21 @@ jobs:
           EOF
           phpstan analyse -c "${RUNNER_TEMP}/nodev.neon" \
             --autoload-file=vendor/autoload.php --no-progress
+
+      # PHPStan's stubs know every extension function, so mb_strlen() or
+      # ctype_alpha() in src/ passes the step above while being undeclared for
+      # anyone whose PHP was built without it. require is php and nothing else,
+      # with no ext-* at all, which leaves that as the one dependency failure
+      # mode a package whose whole runtime surface is PHP itself can still
+      # have - and it has been walked up to once: Io::width() counts with PCRE
+      # precisely because mb_strlen() would have been an undeclared extension.
+      # The checker names the extension it guesses, so a failure here says what
+      # to add.
+      #
+      # The config names bin/rig, which the checker would otherwise never open:
+      # it scans the autoload paths and bin/rig is outside psr-4. scan-files
+      # adds to that set rather than replacing it, so src/ is still covered.
+      - name: nothing undeclared, extensions included
+        run: >
+          composer-require-checker check
+          --config-file=.github/composer-require-checker.json composer.json
