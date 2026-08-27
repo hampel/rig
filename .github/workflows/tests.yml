@@ -124,7 +124,9 @@ jobs:
           extensions: ""
           coverage: none
           # PHPStan has to come from outside the package, because the step below
-          # deletes the dev dependencies and PHPStan is one of them.
+          # deletes the dev dependencies and PHPStan is one of them - and from
+          # outside every OTHER package's vendor/ too, which borrowing one would
+          # not satisfy. See the comment on the analyse step.
           tools: phpstan
 
       - name: require lists nothing but php
@@ -151,10 +153,14 @@ jobs:
       # and cannot resolve PHPUnit now. Level 0 is enough - not-found is a basic
       # check, and a higher level only adds noise from types that live in dev.
       #
-      # One blind spot, verified rather than assumed: PHPStan stubs PHPUnit
-      # inside its own phar, so a reference to PHPUnit\Framework\* from src/
-      # resolves here and passes. Everything else a package might reach for -
-      # Guzzle, Symfony, Illuminate - is reported not found.
+      # PHPStan comes from setup-php's tools:, which puts it outside every
+      # vendor tree - and that is the load-bearing part, not merely a way to
+      # get it back after --no-dev deleted the package's own. Run in place from
+      # another package's vendor/, PHPStan picks up the autoloader beside it
+      # and that package's whole dependency tree resolves in the analysed code,
+      # so the check passes on exactly the undeclared class it exists to catch.
+      # With nothing to borrow from, Guzzle, Symfony, Illuminate and PHPUnit
+      # alike are reported not found.
       - name: src needs nothing but PHP
         run: |
           cat > "${RUNNER_TEMP}/nodev.neon" <<EOF
