@@ -140,11 +140,19 @@ tested directly. `Io` is tested by handing it a `php://memory` stream — which 
 constructor takes one; `phpunit.xml` sets
 `beStrictAboutOutputDuringTests`, and writing to `STDOUT` would bypass it.
 
-`Runner` is tested for dispatch only: the version, the usage text, the empty-harness
+`Runner` is tested for dispatch: the version, the usage text, the empty-harness
 message, the listing, and the unknown-exercise error — every path that returns before
 anything is started. `runIsolated()` and `runHere()` have no tests on purpose, because a
 real subprocess and a real `require` are what a test can only fake dishonestly, and a
-faked one asserts that the mock works. `RunnerTest` necessarily drives the other four
+faked one asserts that the mock works.
+
+`childScript()` is the exception, and it is the line that decides which of the two a method
+falls on: it is **generated text rather than a process**, so it is pure, and the suite
+reads what it produced. `var_export()` putting the package root into that source is what
+keeps a path containing a quote from closing the string literal early — and the broken form
+passes the suite and PHPStan alike, because without that test nothing in the toolchain ever
+parses the generator's output. Anything else extracted from the run half inherits the same
+treatment. `RunnerTest` necessarily drives the other four
 classes, so it declares them with `#[UsesClass]`; without that,
 `beStrictAboutCoverageMetadata` makes every one of its tests risky under coverage.
 

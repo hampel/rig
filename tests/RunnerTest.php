@@ -9,9 +9,12 @@ use Hampel\Rig\Environment;
 use Hampel\Rig\Exercises;
 use Hampel\Rig\Io;
 use Hampel\Rig\Runner;
+use ParseError;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
+use ReflectionMethod;
+use ReflectionProperty;
 
 /**
  * The dispatch half of Runner: what it does before it decides to start anything.
@@ -20,6 +23,9 @@ use PHPUnit\Framework\TestCase;
  * are the two things a test can only fake dishonestly, and faking them would assert that
  * the mock works. Everything here returns without touching either, which leaves the
  * messages a person meets when they get the command wrong, and those are worth pinning.
+ *
+ * The script handed to that subprocess is the exception, because it is generated text
+ * rather than a process: pure, and wrong in a way nothing else in the toolchain can see.
  */
 #[CoversClass(Runner::class)]
 #[UsesClass(Arguments::class)]
@@ -257,5 +263,36 @@ class RunnerTest extends TestCase
             $this->assertSame(0, $this->rig('--list', '--package=' . $this->root));
             $this->assertStringNotContainsString('Not loading', $this->written());
         });
+    }
+
+    /**
+     * The child is handed generated source, and the package root goes into it as a string
+     * literal. var_export() is what keeps a path containing a quote from closing that
+     * literal early - interpolating it reads identically and produces source that cannot
+     * parse, which breaks every subprocess run for anyone whose package sits under such a
+     * path. Nothing else here would notice: the suite and PHPStan both pass on the broken
+     * form, because neither of them ever reads what the generator wrote.
+     *
+     * Parsed in process rather than by shelling out to php -l, so the one test covering
+     * the subprocess half still starts no subprocess.
+     */
+    public function test_the_generated_child_script_parses_whatever_the_package_path_contains(): void
+    {
+        $runner = new Runner(new Io(false, $this->stream));
+
+        (new ReflectionProperty(Runner::class, 'root'))->setValue($runner, "/tmp/o'brien/pkg");
+
+        $script = (new ReflectionMethod(Runner::class, 'childScript'))
+            ->invoke($runner, "/tmp/o'brien/pkg/harness/probe.php");
+
+        $this->assertIsString($script);
+
+        try {
+            $tokens = token_get_all($script, TOKEN_PARSE);
+        } catch (ParseError $e) {
+            $this->fail('the generated script does not parse: ' . $e->getMessage());
+        }
+
+        $this->assertNotSame([], $tokens);
     }
 }
