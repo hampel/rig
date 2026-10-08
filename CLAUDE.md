@@ -43,9 +43,21 @@ This is why `Arguments` parses argv by hand, `Environment` parses `.env` by hand
 `Io` writes escape codes by hand. Each is smaller than the dependency it replaces. If one
 grows past that point, the answer is to make the feature smaller, not to add a package.
 
-The same rule sets the PHP floor: `>=8.3`, matching the packages this exercises. A dev
-tool whose floor is above the floor of the package depending on it makes that floor
-untestable.
+The same rule sets the PHP floor, and it is why that floor is `>=8.1` rather than the
+current release: **a dev tool whose floor sits above the floor of the package depending on
+it makes that floor untestable**, and some of the packages this exercises are consumed by
+software that runs on whatever PHP its users happen to host. A consumer that pins
+`config.platform.php` to its own floor makes that concrete rather than theoretical — the
+pin is consulted before any constraint, so a package pinned below this floor cannot
+install the rig at all, on any machine, and loses its harness rather than merely skipping
+it.
+
+The floor is a promise about the code, not about the toolchain, and the two are
+independent because the toolchain never ships. Nothing in `src/` needs a later version: it
+parses, runs and prints identical output from 8.1 to 8.5, which the test matrix checks on
+every push. `require-dev` takes PHPUnit 12 from 8.3 up and 10.5 below it; Pint floors at
+8.3 and is dropped from the legs that cannot resolve it, since formatting is the analysis
+job's business rather than the matrix's.
 
 **Extensions count as dependencies too.** `require` names no `ext-*`, so anything in
 `src/` or `bin/rig` has to work in a PHP built without the optional ones. PHPStan will
@@ -145,7 +157,7 @@ Each of these is duplicated somewhere by necessity, and nothing catches the omis
 
 | changing | also change |
 |---|---|
-| the `php` constraint in `composer.json` | `phpVersion` min/max in `phpstan.neon`, and the `php` matrix in `.github/workflows/tests.yml` |
+| the `php` constraint in `composer.json` | `phpVersion` min/max in `phpstan.neon`, the `php` matrix in `.github/workflows/tests.yml`, and — if the floor ever moves back above 8.2 — the `^10.5` branch of the `phpunit/phpunit` constraint and the Pint removal step that exists for the legs below 8.3 |
 | adding a class to `src/` | the `require` fallback list in `bin/rig`, which loads all five by hand when nothing autoloaded them — a checkout with no vendor directory, since a package with no dependencies may legitimately have none |
 | adding a dev-only file at the top level | `.gitattributes`, so it stays out of the dist archive |
 | releasing | `Runner::VERSION`, which `--version` and the help title print, and `CHANGELOG.md` |

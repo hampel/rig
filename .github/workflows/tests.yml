@@ -23,7 +23,9 @@ jobs:
       matrix:
         # Every version the "php" constraint in composer.json claims. Keep the
         # two in step: an untested version here is an unbacked promise there.
-        php: ['8.3', '8.4', '8.5']
+        # 8.1 and 8.2 are older than a dev tool would otherwise carry - see the
+        # PHP floor in CLAUDE.md for why this one follows its consumers down.
+        php: ['8.1', '8.2', '8.3', '8.4', '8.5']
 
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -33,6 +35,13 @@ jobs:
           php-version: ${{ matrix.php }}
           extensions: ""
           coverage: none
+
+      # Pint floors at 8.3 and this job never runs it, so it is removed rather
+      # than resolved: below 8.3 the update would fail on Pint alone, and on
+      # nothing else. Unconditional rather than keyed to matrix.php, so every
+      # leg resolves the same set - formatting is the analyse job's business on
+      # every version. This rewrites only the runner's copy of composer.json.
+      - run: composer remove --dev laravel/pint --no-update
 
       - run: composer update --prefer-dist --no-progress
 
@@ -47,6 +56,10 @@ jobs:
   #
   # Pint is deliberately not run here. Its rule set moves between patches, so
   # the oldest Pint rejects code the newest accepts - churn, not a defect.
+  #
+  # It stays on 8.3 while the matrix starts at 8.1, and still covers the PHPUnit
+  # 10.5 branch: --prefer-lowest takes the lowest version the constraint allows
+  # whatever PHP it runs on, so this is where that branch gets its oldest run.
   lowest:
     name: PHP 8.3, lowest dependencies
     runs-on: ubuntu-latest

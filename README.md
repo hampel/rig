@@ -208,7 +208,12 @@ attached debugger, or an exercise that opens a REPL.
 
 ## Requirements
 
-PHP 8.3 or later. No dependencies.
+PHP 8.1 or later. No dependencies.
+
+The floor is low on purpose. The rig is a dev dependency of the package it exercises, so a
+floor above that package's own would put the harness out of reach of the versions the
+package claims to support — and a consumer that pins `config.platform.php` to its floor
+could not install the rig at all.
 
 ## Licence
 
