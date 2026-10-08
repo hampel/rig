@@ -51,11 +51,16 @@ jobs:
   # most: its rule set moves between patches, so the oldest Pint rejects code
   # the newest accepts - churn, not a defect. It is installed and left alone.
   #
-  # It stays on 8.3 while the matrix starts at 8.1, and still covers the PHPUnit
-  # 10.5 branch: --prefer-lowest takes the lowest version the constraint allows
-  # whatever PHP it runs on, so this is where that branch gets its oldest run.
+  # On the floor rather than on a convenient version, because the two halves of
+  # this job are different checks and only the second needs the oldest PHP:
+  # resolving says the constraints admit a working set, running says the code
+  # works there. It RUNS - phpunit and phpstan below - so the oldest toolchain
+  # is exercised on the oldest PHP, which is the one composite no other job
+  # covers. --prefer-lowest takes the lowest version a constraint allows
+  # whatever PHP it runs on, so moving down costs no resolution; the PHPUnit
+  # 10.5 branch gets its oldest run here either way.
   lowest:
-    name: PHP 8.3, lowest dependencies
+    name: PHP 8.1, lowest dependencies
     runs-on: ubuntu-latest
 
     steps:
@@ -63,7 +68,7 @@ jobs:
 
       - uses: shivammathur/setup-php@f3e473d116dcccaddc5834248c87452386958240 # 2.37.2
         with:
-          php-version: '8.3'
+          php-version: '8.1'
           extensions: ""
           coverage: none
 
