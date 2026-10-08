@@ -36,13 +36,6 @@ jobs:
           extensions: ""
           coverage: none
 
-      # Pint floors at 8.3 and this job never runs it, so it is removed rather
-      # than resolved: below 8.3 the update would fail on Pint alone, and on
-      # nothing else. Unconditional rather than keyed to matrix.php, so every
-      # leg resolves the same set - formatting is the analyse job's business on
-      # every version. This rewrites only the runner's copy of composer.json.
-      - run: composer remove --dev laravel/pint --no-update
-
       - run: composer update --prefer-dist --no-progress
 
       - run: vendor/bin/phpunit
@@ -54,8 +47,9 @@ jobs:
   # phpVersion.max to 80500, which PHPStan rejected before 2.1.22, and the
   # constraint said ^2.0.
   #
-  # Pint is deliberately not run here. Its rule set moves between patches, so
-  # the oldest Pint rejects code the newest accepts - churn, not a defect.
+  # Pint is deliberately not run here, and this is the job where that matters
+  # most: its rule set moves between patches, so the oldest Pint rejects code
+  # the newest accepts - churn, not a defect. It is installed and left alone.
   #
   # It stays on 8.3 while the matrix starts at 8.1, and still covers the PHPUnit
   # 10.5 branch: --prefer-lowest takes the lowest version the constraint allows
