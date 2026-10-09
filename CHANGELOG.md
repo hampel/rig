@@ -6,16 +6,7 @@ CHANGELOG
 
 **Changed**
 
-* the PHP floor is now 8.1, down from 8.3. The rig is a dev dependency of the package it
-  exercises, so a floor above that package's own puts the harness out of reach of the
-  versions that package claims to support — and a consumer that pins
-  `config.platform.php` to its own floor could not install the rig at all, on any machine,
-  losing its harness rather than merely skipping it. No code changed: `src/` already
-  parsed, ran and printed identical output from 8.1 to 8.5, and the test matrix now covers
-  all five
-* `phpunit/phpunit` widens to `^10.5 || ^12.0`, so the suite can run at the new floor. An
-  install on 8.3 or later still resolves 12. Neither change reaches a consumer's vendor
-  directory — the rig still requires `php` and nothing else
+* minimum PHP version is now 8.1
 
 1.1.0 (2026-08-27)
 ------------------
