@@ -1,15 +1,12 @@
-CHANGELOG
-=========
+# CHANGELOG
 
-1.2.0 (2026-10-08)
-------------------
+## 1.2.0 (2026-10-08)
 
 **Changed**
 
 * minimum PHP version is now 8.1
 
-1.1.0 (2026-08-27)
-------------------
+## 1.1.0 (2026-08-27)
 
 **Added**
 
@@ -26,8 +23,7 @@ CHANGELOG
 * the README lists what `$io` offers, and says where `value()`'s column ends. Two of the
   methods were shown by example and the rest left to be found in the source
 
-1.0.0 (2026-08-27)
-------------------
+## 1.0.0 (2026-08-27)
 
 First stable release. The command-line options and the `Io` methods an exercise uses
 are the public API from here.
@@ -43,8 +39,7 @@ are the public API from here.
 
 * `RIG_HARNESS`, an undocumented environment fallback for `--harness`
 
-0.2.0 (2026-08-22)
-------------------
+## 0.2.0 (2026-08-22)
 
 **Changed**
 
@@ -60,8 +55,7 @@ are the public API from here.
 * `--agent-may-load-env`, which loads the file regardless, for an agent that has been asked
   to do the real thing
 
-0.1.2 (2026-08-20)
-------------------
+## 0.1.2 (2026-08-20)
 
 **Fixed**
 
@@ -73,8 +67,7 @@ are the public API from here.
 * `Io::value()` given a label of 14 characters or more emitted no separator between the
   label and the value. Shorter labels are padded as before
 
-0.1.1 (2026-08-19)
-------------------
+## 0.1.1 (2026-08-19)
 
 **Fixed**
 
@@ -89,8 +82,7 @@ are the public API from here.
   well as `.env`, keeping `.env.example`, because `--env=` invites variants such as
   `.env.staging` that the previous advice left tracked
 
-0.1.0 (2026-08-19)
-------------------
+## 0.1.0 (2026-08-19)
 
 First release.
 
