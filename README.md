@@ -178,7 +178,7 @@ The parser is deliberately minimal — `KEY=VALUE`, `#` comments, optional surro
 quotes, nothing else. An exercise is ordinary PHP and can read configuration however it
 likes if it needs more.
 
-## Keeping the harness out of the dist archive
+## Dist archive
 
 Exercises belong in the repository and not in the tarball your consumers install. In
 `.gitattributes`:
